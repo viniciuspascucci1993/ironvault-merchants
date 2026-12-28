@@ -1,6 +1,6 @@
 package com.ironvault.merchants.adapter.out.mercadopago;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.ironvault.merchants.domain.model.MerchantGatewayCredentials;
 import com.ironvault.merchants.domain.port.out.MercadoPagoOAuthPort;
 import org.springframework.beans.factory.annotation.Value;
@@ -52,9 +52,9 @@ public class MercadoPagoOAuthAdapter implements MercadoPagoOAuthPort {
             throw new IllegalStateException("Resposta vazia do Mercado Pago ao trocar o code pelo token");
         }
 
-        String accessToken = response.get("access_token").asText();
-        String refreshToken = response.has("refresh_token") ? response.get("refresh_token").asText() : null;
-        String mpUserId = response.has("user_id") ? response.get("user_id").asText() : null;
+        String accessToken = response.get("access_token").asString();
+        String refreshToken = response.has("refresh_token") ? response.get("refresh_token").asString() : null;
+        String mpUserId = response.has("user_id") ? response.get("user_id").asString() : null;
         long expiresInSeconds = response.has("expires_in") ? response.get("expires_in").asLong() : 0;
 
         LocalDateTime expiresAt = LocalDateTime.now().plusSeconds(expiresInSeconds);
