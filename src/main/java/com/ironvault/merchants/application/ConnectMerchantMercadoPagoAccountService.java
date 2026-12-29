@@ -25,6 +25,11 @@ public class ConnectMerchantMercadoPagoAccountService implements ConnectMerchant
 
         MerchantGatewayCredentials credentials = mercadoPagoOAuthPort.exchangeCodeForToken(code, redirectURI);
         credentials.setMerchantId(merchantId);
+
+        // Reconectar atualiza o registro existente, em vez de criar um segundo para o mesmo lojista
+        repositoryPort.findByMerchantId(merchantId)
+                .ifPresent(existing -> credentials.setId(existing.getId()));
+
         return repositoryPort.save(credentials);
     }
 }
