@@ -24,10 +24,10 @@ public class MerchantGatewayCredentialsEntity {
     @Column(name = "merchant_id", nullable = false)
     private UUID merchantId;
 
-    @Column(name = "access_token", nullable = false)
+    @Column(name = "access_token", nullable = false, length = 1024)
     private String accessToken;
 
-    @Column(name = "refresh_token")
+    @Column(name = "refresh_token", length = 1024)
     private String refreshToken;
 
     @Column(name = "mp_user_id")

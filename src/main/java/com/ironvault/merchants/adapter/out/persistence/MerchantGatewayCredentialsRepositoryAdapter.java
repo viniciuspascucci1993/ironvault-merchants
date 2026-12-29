@@ -12,9 +12,12 @@ import java.util.UUID;
 public class MerchantGatewayCredentialsRepositoryAdapter implements MerchantGatewayCredentialsRepositoryPort {
 
     private final MerchantGatewayCredentialsJpaRepository jpaRepository;
+    private final TokenCipher tokenCipher;
 
-    public MerchantGatewayCredentialsRepositoryAdapter(MerchantGatewayCredentialsJpaRepository jpaRepository) {
+    public MerchantGatewayCredentialsRepositoryAdapter(MerchantGatewayCredentialsJpaRepository jpaRepository,
+                                                       TokenCipher tokenCipher) {
         this.jpaRepository = jpaRepository;
+        this.tokenCipher = tokenCipher;
     }
 
     @Override
@@ -35,8 +38,8 @@ public class MerchantGatewayCredentialsRepositoryAdapter implements MerchantGate
         return new MerchantGatewayCredentialsEntity(
                 domain.getId(),
                 domain.getMerchantId(),
-                domain.getAccessToken(),
-                domain.getRefreshToken(),
+                tokenCipher.encrypt(domain.getAccessToken(), domain.getMerchantId()),
+                tokenCipher.encrypt(domain.getRefreshToken(), domain.getMerchantId()),
                 domain.getMpUserId(),
                 domain.getExpiresAt(),
                 domain.getConnectedAt(),
@@ -48,8 +51,8 @@ public class MerchantGatewayCredentialsRepositoryAdapter implements MerchantGate
         return new MerchantGatewayCredentials(
                 entity.getId(),
                 entity.getMerchantId(),
-                entity.getAccessToken(),
-                entity.getRefreshToken(),
+                tokenCipher.decrypt(entity.getAccessToken(), entity.getMerchantId()),
+                tokenCipher.decrypt(entity.getRefreshToken(), entity.getMerchantId()),
                 entity.getMpUserId(),
                 entity.getExpiresAt(),
                 entity.getConnectedAt(),

@@ -24,6 +24,8 @@ app:
   auth:
     url: ${AUTH_URL}
     internal-api-key: ${INTERNAL_API_KEY}
+  credentials:
+    encryption-key: ${CREDENTIALS_ENCRYPTION_KEY}
 
 mercadopago:
   client-id: ${MP_CLIENT_ID}
