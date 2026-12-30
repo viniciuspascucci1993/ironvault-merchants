@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.UUID;
 
@@ -37,4 +38,19 @@ public class InternalMerchantController {
                 )))
                 .orElse(ResponseEntity.notFound().build());
     }
+
+    @GetMapping("/{merchantId}/mercadopago/status")
+    public ResponseEntity<MercadoPagoStatus> getMercadoPagoStatus(@RequestHeader("X-Internal-Key") String internalKey,
+                                                                  @PathVariable UUID merchantId) {
+        if (!internalApiKey.equals(internalKey)) {
+            return ResponseEntity.status(401).build();
+        }
+
+        MercadoPagoStatus status = credentialsRepositoryPort.findByMerchantId(merchantId)
+                .map(credentials -> new MercadoPagoStatus(true, credentials.getConnectedAt()))
+                .orElseGet(() -> new MercadoPagoStatus(false, null));
+
+         return ResponseEntity.ok(status);
+    }
+    public record MercadoPagoStatus(boolean connected, LocalDateTime connectedAt) { }
 }

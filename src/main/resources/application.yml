@@ -24,6 +24,8 @@ app:
   auth:
     url: ${AUTH_URL}
     internal-api-key: ${INTERNAL_API_KEY}
+  backoffice:
+    url: ${BACKOFFICE_URL:https://backoffice.ironvaultpayments.com.br}
   credentials:
     encryption-key: ${CREDENTIALS_ENCRYPTION_KEY}
 
