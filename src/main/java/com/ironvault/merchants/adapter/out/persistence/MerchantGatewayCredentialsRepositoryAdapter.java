@@ -5,6 +5,8 @@ import com.ironvault.merchants.domain.model.MerchantGatewayCredentials;
 import com.ironvault.merchants.domain.port.out.MerchantGatewayCredentialsRepositoryPort;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -31,6 +33,14 @@ public class MerchantGatewayCredentialsRepositoryAdapter implements MerchantGate
     public Optional<MerchantGatewayCredentials> findByMerchantId(UUID merchantId) {
         return jpaRepository.findByMerchantId(merchantId)
                 .map(this::toDomain);
+    }
+
+    @Override
+    public List<MerchantGatewayCredentials> findExpiringBefore(LocalDateTime limit) {
+        return jpaRepository.findByRefreshTokenIsNotNullAndExpiresAtBefore(limit)
+                .stream()
+                .map(this::toDomain)
+                .toList();
     }
 
 

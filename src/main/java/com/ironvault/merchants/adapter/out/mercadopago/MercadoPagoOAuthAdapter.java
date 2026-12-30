@@ -34,22 +34,32 @@ public class MercadoPagoOAuthAdapter implements MercadoPagoOAuthPort {
 
     @Override
     public MerchantGatewayCredentials exchangeCodeForToken(String code, String redirectUri) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
         Map<String, String> body = new HashMap<>();
-        body.put("client_id", clientId);
-        body.put("client_secret", clientSecret);
         body.put("grant_type", "authorization_code");
         body.put("code", code);
         body.put("redirect_uri", redirectUri);
+        return requestToken(body);
+    }
 
-        HttpEntity<Map<String, String>> request = new HttpEntity<>(body, headers);
+    @Override
+    public MerchantGatewayCredentials refreshToken(String refreshToken) {
+        Map<String, String> body = new HashMap<>();
+        body.put("grant_type", "refreshToken");
+        body.put("refreshToken", refreshToken);
+        return requestToken(body);
+    }
 
-        JsonNode response = restTemplate.postForObject(TOKEN_URL, request, JsonNode.class);
+    private MerchantGatewayCredentials requestToken(Map<String, String> body) {
+        body.put("client_id", clientId);
+        body.put("client_secret", clientSecret);
 
-        if (response == null) {
-            throw new IllegalStateException("Resposta vazia do Mercado Pago ao trocar o code pelo token");
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        JsonNode response = restTemplate.postForObject(TOKEN_URL, new HttpEntity<>(body, headers), JsonNode.class);
+
+        if (response == null || !response.has("access_token")) {
+            throw new IllegalStateException("Resposta do Mercado Pago sem access_token");
         }
 
         String accessToken = response.get("access_token").asString();
@@ -57,14 +67,12 @@ public class MercadoPagoOAuthAdapter implements MercadoPagoOAuthPort {
         String mpUserId = response.has("user_id") ? response.get("user_id").asString() : null;
         long expiresInSeconds = response.has("expires_in") ? response.get("expires_in").asLong() : 0;
 
-        LocalDateTime expiresAt = LocalDateTime.now().plusSeconds(expiresInSeconds);
-
         return MerchantGatewayCredentials.create(
                 UUID.randomUUID(),
                 accessToken,
                 refreshToken,
                 mpUserId,
-                expiresAt
+                LocalDateTime.now().plusSeconds(expiresInSeconds)
         );
     }
 }

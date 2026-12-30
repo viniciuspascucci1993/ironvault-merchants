@@ -3,13 +3,17 @@ package com.ironvault.merchants.adapter.in.web;
 import com.ironvault.merchants.domain.model.MerchantGatewayCredentials;
 import com.ironvault.merchants.domain.port.in.ConnectMerchantMercadoPagoAccountUseCase;
 import com.ironvault.merchants.domain.port.in.OAuthStateUseCase;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/merchants/mercadopago")
 public class MercadoPagoOAuthController {
@@ -19,6 +23,9 @@ public class MercadoPagoOAuthController {
 
     @Value("${app.auth.internal-api-key}")
     private String internalApiKey;
+
+    @Value("${app.backoffice.url}")
+    private String backofficeUrl;
 
     @Value("${mercadopago.client-id}")
     private String clientId;
@@ -53,19 +60,30 @@ public class MercadoPagoOAuthController {
     }
 
     @GetMapping("/callback")
-    public ResponseEntity<Map<String, Object>> handleCallback(
-            @RequestParam("code") String code,
-            @RequestParam("state") String state) {
+    public ResponseEntity<Void> handleCallback(
+            @RequestParam(value = "code", required = false) String code,
+            @RequestParam(value = "state", required = false) String state) {
 
-        UUID merchantId = oauthStateUseCase.consume(state);
+        // Sem code , o lojista não autorizou a conexão
+        if (code == null || state == null) {
+            return backToBackoffice("recusado");
+        }
 
-        MerchantGatewayCredentials credentials =
-                connectMerchantMercadoPagoAccountUseCase.connect(merchantId, code, redirectUri);
-
-        return ResponseEntity.ok(Map.of(
-                "connected", true,
-                "merchantId", credentials.getMerchantId(),
-                "mpUserId", credentials.getMpUserId()
-        ));
+        try {
+            UUID merchantId = oauthStateUseCase.consume(state);
+            connectMerchantMercadoPagoAccountUseCase.connect(merchantId, code, redirectUri);
+            log.info("MercadoPago connected merchantId={}", merchantId);
+            return backToBackoffice("conectado");
+        } catch (Exception ex) {
+            log.error("Mercado Pago connection failed reason={}", ex.getMessage());
+            return backToBackoffice("erro");
+        }
     }
+
+    private ResponseEntity<Void> backToBackoffice(String status) {
+        URI destination = URI.create(backofficeUrl + "/mercadopago/retorno?status=" + status);
+        return ResponseEntity.status(HttpStatus.FOUND).location(destination).build();
+    }
+
+
 }
