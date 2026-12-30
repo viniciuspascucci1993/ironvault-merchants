@@ -44,8 +44,8 @@ public class MercadoPagoOAuthAdapter implements MercadoPagoOAuthPort {
     @Override
     public MerchantGatewayCredentials refreshToken(String refreshToken) {
         Map<String, String> body = new HashMap<>();
-        body.put("grant_type", "refreshToken");
-        body.put("refreshToken", refreshToken);
+        body.put("grant_type", "refresh_token");
+        body.put("refresh_token", refreshToken);
         return requestToken(body);
     }
 

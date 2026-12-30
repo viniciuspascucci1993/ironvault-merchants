@@ -39,4 +39,21 @@ class MercadoPagoOAuthAdapterTest {
         assertThat(credentials.getMpUserId()).isEqualTo("987654");
         mercadoPago.verify();
     }
+
+    @Test
+    void renovaComOsNomesQueOMercadoPagoEspera() {
+        RestTemplate restTemplate = new RestTemplate();
+        MockRestServiceServer mercadoPago = MockRestServiceServer.bindTo(restTemplate).build();
+        MercadoPagoOAuthAdapter adapter = new MercadoPagoOAuthAdapter(restTemplate);
+
+        mercadoPago.expect(requestTo("https://api.mercadopago.com/oauth/token"))
+                .andExpect(jsonPath("$.grant_type").value("refresh_token"))
+                .andExpect(jsonPath("$.refresh_token").value("TEST-velho"))
+                .andRespond(withSuccess("""
+                        {"access_token":"TEST-novo","refresh_token":"TEST-outro","expires_in":15552000}
+                        """, MediaType.APPLICATION_JSON));
+
+        assertThat(adapter.refreshToken("TEST-velho").getAccessToken()).isEqualTo("TEST-novo");
+        mercadoPago.verify();
+    }
 }

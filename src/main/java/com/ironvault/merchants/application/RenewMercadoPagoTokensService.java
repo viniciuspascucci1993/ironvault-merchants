@@ -34,7 +34,7 @@ public class RenewMercadoPagoTokensService {
                 renew(credentials);
                 log.info("Token Mercado pago renovado merchantId={}", credentials.getMerchantId());
             } catch (Exception ex) {
-                log.error("Renovação do token mercado pago falhou merchantId[{} motivo={}",
+                log.error("Renovação do token mercado pago falhou merchantId={} motivo={}",
                         credentials.getMerchantId(), ex.getMessage());
             }
         }
