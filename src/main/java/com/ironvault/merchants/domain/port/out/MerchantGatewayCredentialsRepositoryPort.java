@@ -1,6 +1,5 @@
 package com.ironvault.merchants.domain.port.out;
 
-import com.ironvault.merchants.adapter.out.entity.MerchantGatewayCredentialsEntity;
 import com.ironvault.merchants.domain.model.MerchantGatewayCredentials;
 
 import java.util.Optional;

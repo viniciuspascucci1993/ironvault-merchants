@@ -1,6 +1,5 @@
 package com.ironvault.merchants.adapter.in.web;
 
-import com.ironvault.merchants.domain.model.MerchantGatewayCredentials;
 import com.ironvault.merchants.domain.port.in.ConnectMerchantMercadoPagoAccountUseCase;
 import com.ironvault.merchants.domain.port.in.OAuthStateUseCase;
 import lombok.extern.slf4j.Slf4j;
